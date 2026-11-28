@@ -46,22 +46,6 @@ jobs:
           restore-keys: |
             dependency-cache-
 
-      - name: Set up Go
-        uses: actions/setup-go@v5
-        with:
-          go-version: '1.23'
-          cache: false
-
-      # the published linux onetimeserver-go is a 32-bit (386) binary, which
-      # hangs on newer runner kernels.  build a native one into the cache dir
-      # so src/test/onetimeserver skips the download.
-      - name: Build native onetimeserver-go
-        run: |
-          DIR="$HOME/.onetimeserver/$(uname -s)-$(uname -m)"
-          mkdir -p "$DIR"
-          GOBIN="$DIR" go install github.com/osheroff/onetimeserver/cmd/onetimeserver-go@master
-          file "$DIR/onetimeserver-go" || ls -l "$DIR"
-
       - name: Run Maven tests
         timeout-minutes: 30
         run: mvn test -B -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer.Slf4jMavenTransferListener=warn
