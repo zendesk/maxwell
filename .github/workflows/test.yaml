@@ -32,7 +32,7 @@ jobs:
       matrix:
         mysql-version: [5.5, 5.7, 8.4, mariadb]
     env:
-      JAVA_TOOL_OPTIONS: -Xmx500m
+      JAVA_TOOL_OPTIONS: -Xmx250m
       MYSQL_VERSION: ${{ matrix.mysql-version }}
     steps:
       - name: Checkout source

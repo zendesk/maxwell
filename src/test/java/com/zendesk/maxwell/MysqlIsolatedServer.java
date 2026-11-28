@@ -60,7 +60,6 @@ public class MysqlIsolatedServer {
 
 		ProcessBuilder pb = new ProcessBuilder(
 			dir + "/src/test/onetimeserver",
-			"--debug",
 			"--mysql-version=" + this.getVersionString(),
 			"--log-slave-updates",
 			"--log-bin=master",
