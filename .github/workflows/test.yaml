@@ -46,7 +46,19 @@ jobs:
           restore-keys: |
             dependency-cache-
 
+      - name: Diagnose onetimeserver
+        timeout-minutes: 8
+        continue-on-error: true
+        run: |
+          set -x
+          id; uname -a; cat /etc/hosts
+          ip addr 2>/dev/null || cat /proc/net/if_inet6 /proc/net/dev
+          python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",33306)); s.listen(); print("bind 127.0.0.1:33306 OK")' || echo "bind FAILED"
+          curl -sS -m 30 -o /dev/null -w 'manifest: %{http_code} %{time_total}s\n' -L 'https://github.com/osheroff/onetimeserver-binaries/raw/master/mysql/manifest.json?raw=true' || echo "manifest fetch FAILED"
+          timeout 300 src/test/onetimeserver --debug --mysql-version=${MYSQL_VERSION}; echo "onetimeserver exit=$?"
+
       - name: Run Maven tests
+        timeout-minutes: 30
         run: mvn test -B -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer.Slf4jMavenTransferListener=warn
 
       - name: Upload test log
