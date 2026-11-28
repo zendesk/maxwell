@@ -34,6 +34,11 @@ function use_kafka() {
 		KAFKA_VERSION=0.10.2.1
 		;;
 
+		# 3.7.1 was replaced by 3.9.2 for security fixes
+		3.7|3.7.1|3.9)
+		KAFKA_VERSION=3.9.2
+		;;
+
 		*)
 		KAFKA_VERSION="$wanted"
 		;;
