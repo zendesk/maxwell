@@ -60,6 +60,7 @@ public class MysqlIsolatedServer {
 
 		ProcessBuilder pb = new ProcessBuilder(
 			dir + "/src/test/onetimeserver",
+			"--debug",
 			"--mysql-version=" + this.getVersionString(),
 			"--log-slave-updates",
 			"--log-bin=master",
@@ -82,8 +83,6 @@ public class MysqlIsolatedServer {
 		Process p = pb.start();
 		BufferedReader reader = new BufferedReader(new InputStreamReader(p.getInputStream()));
 
-		p.waitFor();
-
 		final BufferedReader errReader = new BufferedReader(new InputStreamReader(p.getErrorStream()));
 
 		new Thread() {
@@ -101,6 +100,8 @@ public class MysqlIsolatedServer {
 				}
 			}
 		}.start();
+
+		p.waitFor();
 
 		String json = reader.readLine();
 		String outputFile = null;
