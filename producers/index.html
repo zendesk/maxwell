@@ -350,7 +350,7 @@ This means that you should pre-create your kafka topics:</p>
 <li>"kinesis:PutRecords"</li>
 <li>"kinesis:DescribeStream"</li>
 </ul>
-<p>Additionally, the producer will need to be able to produce CloudWatch metrics which requires the following permission applied to the resource `*``:
+<p>Additionally, the producer will need to be able to produce CloudWatch metrics which requires the following permission applied to the resource <code></code>:
 - "cloudwatch:PutMetricData"</p>
 <p>The resulting IAM policy document may look like this:</p>
 <pre><code class="language-json">{
