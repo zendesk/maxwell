@@ -1,5 +1,5 @@
 FROM maven:3.9.16-eclipse-temurin-25 AS builder
-ENV MAXWELL_VERSION=1.47.0 KAFKA_VERSION=1.0.0
+ENV MAXWELL_VERSION=1.48.0 KAFKA_VERSION=1.0.0
 
 
 RUN apt-get update \
