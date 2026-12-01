@@ -4,3 +4,4 @@ gem 'octokit', '>= 4.23.0'
 gem 'netrc'
 gem 'mime-types'
 
+gem 'multi_json', '>= 1.21.2' # json 3.x needs kwargs-compatible adapter
