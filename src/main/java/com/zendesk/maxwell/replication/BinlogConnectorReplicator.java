@@ -11,6 +11,7 @@ import com.github.shyiko.mysql.binlog.event.QueryEventData;
 import com.github.shyiko.mysql.binlog.event.RowsQueryEventData;
 import com.github.shyiko.mysql.binlog.event.TableMapEventData;
 import com.github.shyiko.mysql.binlog.event.deserialization.EventDeserializer;
+import com.github.shyiko.mysql.binlog.event.deserialization.NullEventDataDeserializer;
 import com.github.shyiko.mysql.binlog.network.ServerException;
 import com.zendesk.maxwell.MaxwellMysqlConfig;
 import com.zendesk.maxwell.bootstrap.BootstrapController;
@@ -214,6 +215,9 @@ public class BinlogConnectorReplicator extends RunLoopProcess implements Replica
 			EventDeserializer.CompatibilityMode.CHAR_AND_BINARY_AS_BYTE_ARRAY,
 			EventDeserializer.CompatibilityMode.INVALID_DATE_AND_TIME_AS_MIN_VALUE
 		);
+		// Previous_gtids with tagged GTIDs (MySQL >= 8.3, e.g. "uuid:mysqlsh:1-10") cannot be
+		// deserialized by mysql-binlog-connector-java; Maxwell does not use this event.
+		eventDeserializer.setEventDataDeserializer(EventType.PREVIOUS_GTIDS, new NullEventDataDeserializer());
 		this.client.setEventDeserializer(eventDeserializer);
 		this.client.setTransparentlyDecompressTransactions(true);
 		this.binlogEventListener = new BinlogConnectorEventListener(client, queue, metrics, outputConfig);
