@@ -185,6 +185,29 @@ public class DDLIntegrationTest extends MaxwellTestWithIsolatedServer {
 	}
 
 	@Test
+	public void testChangeColumnIfExists() throws Exception {
+		assumeTrue(MysqlIsolatedServer.getVersion().isMariaDB);
+		String sql[] = {
+			"CREATE TABLE t (id INT, n INT, v INT)",
+			"ALTER TABLE t CHANGE COLUMN IF EXISTS `n` x BIGINT PRIMARY KEY AFTER v",
+			"ALTER TABLE t CHANGE IF EXISTS missing y INT, ADD z INT"
+		};
+		testIntegration(sql);
+	}
+
+	@Test
+	public void testModifyColumnIfExists() throws Exception {
+		assumeTrue(MysqlIsolatedServer.getVersion().isMariaDB);
+		String sql[] = {
+			"CREATE TABLE t (id INT PRIMARY KEY, n INT)",
+			"ALTER TABLE t MODIFY COLUMN IF EXISTS missing INT",
+			"ALTER TABLE t MODIFY IF EXISTS n BIGINT FIRST, ADD x INT, MODIFY IF EXISTS x BIGINT",
+			"ALTER TABLE t MODIFY IF EXISTS missing INT PRIMARY KEY, ADD y INT"
+		};
+		testIntegration(sql);
+	}
+
+	@Test
 	public void testDropColumnIfExists() throws Exception {
 		assumeTrue(MysqlIsolatedServer.getVersion().isMariaDB);
 		String sql[] = {

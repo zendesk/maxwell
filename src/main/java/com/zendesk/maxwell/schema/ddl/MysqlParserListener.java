@@ -184,12 +184,12 @@ public class MysqlParserListener extends mysqlBaseListener {
 		String oldColumnName = unquote(ctx.full_column_name().col_name.getText());
 
 		ColumnDef c = this.columnDefs.removeFirst();
-		alterStatement().columnMods.add(new ChangeColumnMod(oldColumnName, c, getColumnPosition()));
+		alterStatement().columnMods.add(new ChangeColumnMod(oldColumnName, c, getColumnPosition(), ctx.if_exists() != null));
 	}
 	@Override
 	public void exitModify_column(mysqlParser.Modify_columnContext ctx) {
 		ColumnDef c = this.columnDefs.removeFirst();
-		alterStatement().columnMods.add(new ChangeColumnMod(c.getName(), c, getColumnPosition()));
+		alterStatement().columnMods.add(new ChangeColumnMod(c.getName(), c, getColumnPosition(), ctx.if_exists() != null));
 	}
 
 	@Override
@@ -419,8 +419,13 @@ public class MysqlParserListener extends mysqlBaseListener {
 		if ( colOptions != null ) {
 			for (Column_optionsContext opt : colOptions) {
 				if (opt.primary_key() != null) {
-					this.pkColumns = new ArrayList<>();
-					this.pkColumns.add(name);
+					// MariaDB treats an inline primary key on CHANGE/MODIFY IF EXISTS as ADD PRIMARY KEY IF NOT EXISTS.
+					if (ctx.getParent().getRuleContext(If_existsContext.class, 0) != null) {
+						alterStatement().primaryKeyIfNotExists = name;
+					} else {
+						this.pkColumns = new ArrayList<>();
+						this.pkColumns.add(name);
+					}
 				}
 			}
 		}
