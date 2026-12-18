@@ -20,5 +20,9 @@ abstract class ColumnMod {
 		return originalIndex;
 	}
 
+	public boolean shouldSkip(Table oldTable) {
+		return false;
+	}
+
 	public abstract void apply(Table table, List<DeferredPositionUpdate> deferred) throws InvalidSchemaError;
 }

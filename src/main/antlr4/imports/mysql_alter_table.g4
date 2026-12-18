@@ -30,7 +30,7 @@ alter_specification:
 // the various alter_table commands available
 add_column: ADD COLUMN? if_not_exists? column_definition col_position?;
 add_column_parens: ADD COLUMN? if_not_exists? '(' (column_definition|index_definition) (',' (column_definition|index_definition))* ')';
-change_column: CHANGE COLUMN? full_column_name column_definition col_position?;
+change_column: CHANGE COLUMN? if_exists? full_column_name column_definition col_position?;
 if_exists: IF EXISTS;
 if_not_exists: IF NOT EXISTS;
 drop_column: DROP COLUMN? if_exists? full_column_name CASCADE?;

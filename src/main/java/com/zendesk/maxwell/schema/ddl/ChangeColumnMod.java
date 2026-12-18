@@ -8,11 +8,18 @@ import java.util.List;
 class ChangeColumnMod extends ColumnMod {
 	public ColumnDef definition;
 	public ColumnPosition position;
+	private final boolean ifExists;
 
-	public ChangeColumnMod(String name, ColumnDef d, ColumnPosition position ) {
+	public ChangeColumnMod(String name, ColumnDef d, ColumnPosition position, boolean ifExists) {
 		super(name);
 		this.definition = d;
 		this.position = position;
+		this.ifExists = ifExists;
+	}
+
+	@Override
+	public boolean shouldSkip(Table oldTable) {
+		return ifExists && oldTable.findColumn(name) == null;
 	}
 
 	@Override

@@ -19,6 +19,7 @@ public class TableAlter extends SchemaChange {
 	public String convertCharset;
 	public String defaultCharset;
 	public List<String> pks;
+	boolean addPrimaryKeyOnlyIfAbsent;
 
 	public TableAlter(String database, String table) {
 		this.database = database;
@@ -50,7 +51,8 @@ public class TableAlter extends SchemaChange {
 
 		List<DeferredPositionUpdate> deferred = new ArrayList<>();
 		for (ColumnMod mod : columnMods) {
-			mod.apply(table, deferred);
+			if ( !mod.shouldSkip(oldTable) )
+				mod.apply(table, deferred);
 		}
 
 		for ( DeferredPositionUpdate def : deferred ) {
@@ -65,7 +67,8 @@ public class TableAlter extends SchemaChange {
 			}
 		}
 
-		if ( this.pks != null ) {
+		boolean skipPKChange = addPrimaryKeyOnlyIfAbsent && oldTable.getPKList().size() > 0;
+		if ( this.pks != null && !skipPKChange ) {
 			table.setPKList(this.pks);
 		}
 
