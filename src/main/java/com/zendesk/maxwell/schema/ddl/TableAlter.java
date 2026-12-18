@@ -19,7 +19,7 @@ public class TableAlter extends SchemaChange {
 	public String convertCharset;
 	public String defaultCharset;
 	public List<String> pks;
-	String primaryKeyIfNotExists;
+	boolean addPrimaryKeyIfAbsent;
 
 	public TableAlter(String database, String table) {
 		this.database = database;
@@ -51,12 +51,7 @@ public class TableAlter extends SchemaChange {
 
 		List<DeferredPositionUpdate> deferred = new ArrayList<>();
 		for (ColumnMod mod : columnMods) {
-			// MariaDB evaluates IF EXISTS before applying any clauses in the ALTER.
-			if ( mod instanceof ChangeColumnMod && ((ChangeColumnMod) mod).ifExists
-					&& oldTable.findColumn(mod.name) == null )
-				continue;
-
-			mod.apply(table, deferred);
+			mod.apply(oldTable, table, deferred);
 		}
 
 		for ( DeferredPositionUpdate def : deferred ) {
@@ -71,11 +66,8 @@ public class TableAlter extends SchemaChange {
 			}
 		}
 
-		if ( this.pks != null ) {
+		if ( this.pks != null && (!addPrimaryKeyIfAbsent || oldTable.getPKList().isEmpty()) ) {
 			table.setPKList(this.pks);
-		} else if ( primaryKeyIfNotExists != null && oldTable.getPKList().isEmpty()
-				&& table.findColumn(primaryKeyIfNotExists) != null ) {
-			table.setPKList(Collections.singletonList(primaryKeyIfNotExists));
 		}
 
 		if ( this.defaultCharset != null )

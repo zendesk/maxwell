@@ -8,7 +8,7 @@ import java.util.List;
 class ChangeColumnMod extends ColumnMod {
 	public ColumnDef definition;
 	public ColumnPosition position;
-	final boolean ifExists;
+	private final boolean ifExists;
 
 	public ChangeColumnMod(String name, ColumnDef d, ColumnPosition position, boolean ifExists) {
 		super(name);
@@ -19,6 +19,15 @@ class ChangeColumnMod extends ColumnMod {
 
 	@Override
 	public void apply(Table table, List<DeferredPositionUpdate> deferred) throws InvalidSchemaError {
+		apply(table, table, deferred);
+	}
+
+	@Override
+	public void apply(Table oldTable, Table table, List<DeferredPositionUpdate> deferred) throws InvalidSchemaError {
+		// MariaDB checks IF EXISTS before any clause in the ALTER takes effect.
+		if ( ifExists && oldTable.findColumn(name) == null )
+			return;
+
 		int idx = originalIndex(table);
 		table.changeColumn(idx, position, definition, deferred);
 	}

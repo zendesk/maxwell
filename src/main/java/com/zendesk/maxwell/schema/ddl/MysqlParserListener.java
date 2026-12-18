@@ -1,6 +1,7 @@
 package com.zendesk.maxwell.schema.ddl;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -30,7 +31,9 @@ public class MysqlParserListener extends mysqlBaseListener {
 
 	private final LinkedList<ColumnDef> columnDefs = new LinkedList<>();
 
-	private ArrayList<String> pkColumns;
+	private List<String> pkColumns;
+	private String inlinePrimaryKey;
+	private String conditionalPrimaryKey;
 
 	MysqlParserListener(String currentDatabase, TokenStream tokenStream)  {
 		this.pkColumns = null; // null indicates no change in primary keys
@@ -152,7 +155,9 @@ public class MysqlParserListener extends mysqlBaseListener {
 
 	// After we're done parsing the whole alter
 	@Override public void exitAlter_table(mysqlParser.Alter_tableContext ctx) {
-		alterStatement().pks = this.pkColumns;
+		TableAlter alter = alterStatement();
+		alter.addPrimaryKeyIfAbsent = pkColumns == null && conditionalPrimaryKey != null;
+		alter.pks = alter.addPrimaryKeyIfAbsent ? Collections.singletonList(conditionalPrimaryKey) : pkColumns;
 	}
 
 	@Override
@@ -169,6 +174,7 @@ public class MysqlParserListener extends mysqlBaseListener {
 	public void exitAdd_column(Add_columnContext ctx) {
 		ColumnDef c = this.columnDefs.removeFirst();
 		alterStatement().columnMods.add(new AddColumnMod(c.getName(), c, getColumnPosition()));
+		recordInlinePrimaryKey(false);
 	}
 
 	@Override
@@ -178,18 +184,35 @@ public class MysqlParserListener extends mysqlBaseListener {
 			// unable to choose a position in this form
 			alterStatement().columnMods.add(new AddColumnMod(c.getName(), c, new ColumnPosition()));
 		}
+		recordInlinePrimaryKey(false);
 	}
+
+	private void recordInlinePrimaryKey(boolean ifExists) {
+		if ( inlinePrimaryKey == null )
+			return;
+
+		// MariaDB can add the key even when it skips the column change.
+		if ( ifExists )
+			conditionalPrimaryKey = inlinePrimaryKey;
+		else
+			pkColumns = Collections.singletonList(inlinePrimaryKey);
+		inlinePrimaryKey = null;
+	}
+
+	private void changeColumn(String name, ColumnDef column, boolean ifExists) {
+		alterStatement().columnMods.add(new ChangeColumnMod(name, column, getColumnPosition(), ifExists));
+		recordInlinePrimaryKey(ifExists);
+	}
+
 	@Override
 	public void exitChange_column(mysqlParser.Change_columnContext ctx) {
 		String oldColumnName = unquote(ctx.full_column_name().col_name.getText());
-
-		ColumnDef c = this.columnDefs.removeFirst();
-		alterStatement().columnMods.add(new ChangeColumnMod(oldColumnName, c, getColumnPosition(), ctx.if_exists() != null));
+		changeColumn(oldColumnName, columnDefs.removeFirst(), ctx.if_exists() != null);
 	}
 	@Override
 	public void exitModify_column(mysqlParser.Modify_columnContext ctx) {
 		ColumnDef c = this.columnDefs.removeFirst();
-		alterStatement().columnMods.add(new ChangeColumnMod(c.getName(), c, getColumnPosition(), ctx.if_exists() != null));
+		changeColumn(c.getName(), c, ctx.if_exists() != null);
 	}
 
 	@Override
@@ -257,6 +280,7 @@ public class MysqlParserListener extends mysqlBaseListener {
 	public void exitCreate_specifications(Create_specificationsContext ctx) {
 		TableCreate tableCreate = (TableCreate) schemaChanges.get(0);
 		tableCreate.columns.addAll(this.columnDefs);
+		recordInlinePrimaryKey(false);
 		tableCreate.pks = this.pkColumns;
 	}
 
@@ -416,19 +440,8 @@ public class MysqlParserListener extends mysqlBaseListener {
 
 		this.columnDefs.add(c);
 
-		if ( colOptions != null ) {
-			for (Column_optionsContext opt : colOptions) {
-				if (opt.primary_key() != null) {
-					// MariaDB treats an inline primary key on CHANGE/MODIFY IF EXISTS as ADD PRIMARY KEY IF NOT EXISTS.
-					if (ctx.getParent().getRuleContext(If_existsContext.class, 0) != null) {
-						alterStatement().primaryKeyIfNotExists = name;
-					} else {
-						this.pkColumns = new ArrayList<>();
-						this.pkColumns.add(name);
-					}
-				}
-			}
-		}
+		if ( colOptions != null && colOptions.stream().anyMatch(opt -> opt.primary_key() != null) )
+			inlinePrimaryKey = name;
 	}
 
 
