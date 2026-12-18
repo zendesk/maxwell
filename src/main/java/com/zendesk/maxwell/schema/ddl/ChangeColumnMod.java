@@ -18,16 +18,12 @@ class ChangeColumnMod extends ColumnMod {
 	}
 
 	@Override
-	public void apply(Table table, List<DeferredPositionUpdate> deferred) throws InvalidSchemaError {
-		apply(table, table, deferred);
+	public boolean shouldSkip(Table oldTable) {
+		return ifExists && oldTable.findColumn(name) == null;
 	}
 
 	@Override
-	public void apply(Table oldTable, Table table, List<DeferredPositionUpdate> deferred) throws InvalidSchemaError {
-		// MariaDB checks IF EXISTS before any clause in the ALTER takes effect.
-		if ( ifExists && oldTable.findColumn(name) == null )
-			return;
-
+	public void apply(Table table, List<DeferredPositionUpdate> deferred) throws InvalidSchemaError {
 		int idx = originalIndex(table);
 		table.changeColumn(idx, position, definition, deferred);
 	}
