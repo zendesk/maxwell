@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 
+import org.antlr.v4.runtime.ParserRuleContext;
 import org.antlr.v4.runtime.TokenStream;
 import org.antlr.v4.runtime.TokenStreamRewriter;
 import org.antlr.v4.runtime.misc.ParseCancellationException;
@@ -31,6 +32,18 @@ public class MysqlParserListener extends mysqlBaseListener {
 	private final LinkedList<ColumnDef> columnDefs = new LinkedList<>();
 
 	private ArrayList<String> pkColumns;
+
+	// accommodate weird MariaDB semantics:
+	//
+	//   CREATE TABLE t (id INT, n INT);
+	//   ALTER TABLE t CHANGE IF EXISTS absent_column n INT PRIMARY KEY;
+	//
+	// skips the column change (there's no `absent_column`), yet still makes `n` the primary key.
+	//
+	// On a table that already has a primary key, the inline key is silently ignored
+	//
+	//   ALTER TABLE t MODIFY IF EXISTS id BIGINT PRIMARY KEY;  -- id is now BIGINT, PK still (n)
+	private boolean pkColumnsOnlyIfAbsent;
 
 	MysqlParserListener(String currentDatabase, TokenStream tokenStream)  {
 		this.pkColumns = null; // null indicates no change in primary keys
@@ -152,7 +165,9 @@ public class MysqlParserListener extends mysqlBaseListener {
 
 	// After we're done parsing the whole alter
 	@Override public void exitAlter_table(mysqlParser.Alter_tableContext ctx) {
-		alterStatement().pks = this.pkColumns;
+		TableAlter alter = alterStatement();
+		alter.pks = this.pkColumns;
+		alter.addPrimaryKeyOnlyIfAbsent = this.pkColumnsOnlyIfAbsent;
 	}
 
 	@Override
@@ -184,12 +199,12 @@ public class MysqlParserListener extends mysqlBaseListener {
 		String oldColumnName = unquote(ctx.full_column_name().col_name.getText());
 
 		ColumnDef c = this.columnDefs.removeFirst();
-		alterStatement().columnMods.add(new ChangeColumnMod(oldColumnName, c, getColumnPosition()));
+		alterStatement().columnMods.add(new ChangeColumnMod(oldColumnName, c, getColumnPosition(), ctx.if_exists() != null));
 	}
 	@Override
 	public void exitModify_column(mysqlParser.Modify_columnContext ctx) {
 		ColumnDef c = this.columnDefs.removeFirst();
-		alterStatement().columnMods.add(new ChangeColumnMod(c.getName(), c, getColumnPosition()));
+		alterStatement().columnMods.add(new ChangeColumnMod(c.getName(), c, getColumnPosition(), ctx.if_exists() != null));
 	}
 
 	@Override
@@ -330,6 +345,7 @@ public class MysqlParserListener extends mysqlBaseListener {
 	@Override
 	public void exitIndex_type_pk(mysqlParser.Index_type_pkContext ctx) {
 		this.pkColumns = new ArrayList<>();
+		this.pkColumnsOnlyIfAbsent = false;
 		for (  Index_columnContext column : ctx.index_column_list().index_columns().index_column() ) {
 			NameContext n = column.name();
 			this.pkColumns.add(unquote(n.getText()));
@@ -338,6 +354,7 @@ public class MysqlParserListener extends mysqlBaseListener {
 
 	@Override public void exitDrop_primary_key(mysqlParser.Drop_primary_keyContext ctx) {
 		this.pkColumns = new ArrayList<>();
+		this.pkColumnsOnlyIfAbsent = false;
 	}
 
 	private Long extractColumnLength(LengthContext l) {
@@ -419,13 +436,28 @@ public class MysqlParserListener extends mysqlBaseListener {
 		if ( colOptions != null ) {
 			for (Column_optionsContext opt : colOptions) {
 				if (opt.primary_key() != null) {
-					this.pkColumns = new ArrayList<>();
-					this.pkColumns.add(name);
+					// MariaDB ends up with really stupid semantics around
+					// "CHANGE COLUMN IF EXISTS PRIMARY KEY"
+
+					boolean ifAbsent = isChangeColumnIfExists(ctx.getParent());
+					if ( !ifAbsent || this.pkColumns == null || this.pkColumnsOnlyIfAbsent ) {
+						this.pkColumns = new ArrayList<>();
+						this.pkColumns.add(name);
+						this.pkColumnsOnlyIfAbsent = ifAbsent;
+					}
 				}
 			}
 		}
 	}
 
+
+	private static boolean isChangeColumnIfExists(ParserRuleContext ctx) {
+		if ( ctx instanceof Change_columnContext )
+			return ((Change_columnContext) ctx).if_exists() != null;
+		if ( ctx instanceof Modify_columnContext )
+			return ((Modify_columnContext) ctx).if_exists() != null;
+		return false;
+	}
 
 	@Override
 	public void exitRename_table_spec(Rename_table_specContext ctx) {
