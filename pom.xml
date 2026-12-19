@@ -47,192 +47,11 @@
     <jackson.version>2.18.12</jackson.version>
     <maven.compiler.source>1.8</maven.compiler.source>
     <maven.compiler.target>1.8</maven.compiler.target>
+    <!-- The kafka-clients version maxwell compiles and tests against.
+         Older client jars bundled for the kafka_version option are fetched by the
+         Makefile (LEGACY_KAFKA_VERSIONS), not declared here. -->
+    <kafka.version>3.9.2</kafka.version>
   </properties>
-
-  <profiles>
-    <profile>
-      <id>kafka-0.8.2.2</id>
-      <dependencies>
-        <dependency>
-          <groupId>org.apache.kafka</groupId>
-          <artifactId>kafka-clients</artifactId>
-          <version>0.8.2.2</version>
-          <exclusions>
-            <exclusion>
-              <groupId>org.lz4</groupId>
-              <artifactId>lz4-java</artifactId>
-            </exclusion>
-            <exclusion>
-              <groupId>net.jpountz.lz4</groupId>
-              <artifactId>lz4</artifactId>
-            </exclusion>
-          </exclusions>
-        </dependency>
-      </dependencies>
-    </profile>
-    <profile>
-      <id>kafka-0.9.0.1</id>
-      <dependencies>
-        <dependency>
-          <groupId>org.apache.kafka</groupId>
-          <artifactId>kafka-clients</artifactId>
-          <version>0.9.0.1</version>
-          <exclusions>
-            <exclusion>
-              <groupId>org.lz4</groupId>
-              <artifactId>lz4-java</artifactId>
-            </exclusion>
-            <exclusion>
-              <groupId>net.jpountz.lz4</groupId>
-              <artifactId>lz4</artifactId>
-            </exclusion>
-          </exclusions>
-        </dependency>
-      </dependencies>
-    </profile>
-    <profile>
-      <id>kafka-0.10.0.1</id>
-      <dependencies>
-        <dependency>
-          <groupId>org.apache.kafka</groupId>
-          <artifactId>kafka-clients</artifactId>
-          <version>0.10.0.1</version>
-          <exclusions>
-            <exclusion>
-              <groupId>org.lz4</groupId>
-              <artifactId>lz4-java</artifactId>
-            </exclusion>
-            <exclusion>
-              <groupId>net.jpountz.lz4</groupId>
-              <artifactId>lz4</artifactId>
-            </exclusion>
-          </exclusions>
-        </dependency>
-      </dependencies>
-    </profile>
-    <profile>
-      <id>kafka-0.10.2.1</id>
-      <dependencies>
-        <dependency>
-          <groupId>org.apache.kafka</groupId>
-          <artifactId>kafka-clients</artifactId>
-          <version>0.10.2.1</version>
-          <exclusions>
-            <exclusion>
-              <groupId>org.lz4</groupId>
-              <artifactId>lz4-java</artifactId>
-            </exclusion>
-            <exclusion>
-              <groupId>net.jpountz.lz4</groupId>
-              <artifactId>lz4</artifactId>
-            </exclusion>
-          </exclusions>
-        </dependency>
-      </dependencies>
-    </profile>
-    <profile>
-      <id>kafka-0.11.0.1</id>
-      <dependencies>
-        <dependency>
-          <groupId>org.apache.kafka</groupId>
-          <artifactId>kafka-clients</artifactId>
-          <version>0.11.0.1</version>
-          <exclusions>
-            <exclusion>
-              <groupId>org.lz4</groupId>
-              <artifactId>lz4-java</artifactId>
-            </exclusion>
-            <exclusion>
-              <groupId>net.jpountz.lz4</groupId>
-              <artifactId>lz4</artifactId>
-            </exclusion>
-          </exclusions>
-        </dependency>
-      </dependencies>
-    </profile>
-    <profile>
-      <id>kafka-1.0.0</id>
-      <activation>
-        <activeByDefault>true</activeByDefault>
-      </activation>
-      <dependencies>
-        <dependency>
-          <groupId>org.apache.kafka</groupId>
-          <artifactId>kafka-clients</artifactId>
-          <version>1.0.0</version>
-          <exclusions>
-            <exclusion>
-              <groupId>org.lz4</groupId>
-              <artifactId>lz4-java</artifactId>
-            </exclusion>
-            <exclusion>
-              <groupId>net.jpountz.lz4</groupId>
-              <artifactId>lz4</artifactId>
-            </exclusion>
-          </exclusions>
-        </dependency>
-      </dependencies>
-    </profile>
-    <profile>
-      <id>kafka-2.7.0</id>
-      <activation>
-        <activeByDefault>true</activeByDefault>
-      </activation>
-      <dependencies>
-        <dependency>
-          <groupId>org.apache.kafka</groupId>
-          <artifactId>kafka-clients</artifactId>
-          <version>2.7.0</version>
-          <exclusions>
-            <exclusion>
-              <groupId>org.lz4</groupId>
-              <artifactId>lz4-java</artifactId>
-            </exclusion>
-            <exclusion>
-              <groupId>net.jpountz.lz4</groupId>
-              <artifactId>lz4</artifactId>
-            </exclusion>
-          </exclusions>
-        </dependency>
-      </dependencies>
-    </profile>
-    <profile>
-      <id>kafka-3.4.0</id>
-      <activation>
-        <activeByDefault>true</activeByDefault>
-      </activation>
-      <dependencies>
-        <dependency>
-          <groupId>org.apache.kafka</groupId>
-          <artifactId>kafka-clients</artifactId>
-          <version>3.4.0</version>
-          <exclusions>
-            <exclusion>
-              <groupId>org.lz4</groupId>
-              <artifactId>lz4-java</artifactId>
-            </exclusion>
-            <exclusion>
-              <groupId>net.jpountz.lz4</groupId>
-              <artifactId>lz4</artifactId>
-            </exclusion>
-          </exclusions>
-        </dependency>
-      </dependencies>
-    </profile>
-    <profile>
-      <id>kafka-3.9.2</id>
-      <activation>
-        <activeByDefault>true</activeByDefault>
-      </activation>
-      <dependencies>
-        <dependency>
-          <groupId>org.apache.kafka</groupId>
-          <artifactId>kafka-clients</artifactId>
-          <version>3.9.2</version>
-        </dependency>
-      </dependencies>
-    </profile>
-  </profiles>
 
   <dependencies>
     <!-- very important deps -->
@@ -496,6 +315,13 @@
       <scope>test</scope>
     </dependency>
 
+    <!-- keep kafka-clients last: profiles used to append it here, and moving it
+         earlier changes Maven's nearest-wins choice for slf4j-api / zstd-jni -->
+    <dependency>
+      <groupId>org.apache.kafka</groupId>
+      <artifactId>kafka-clients</artifactId>
+      <version>${kafka.version}</version>
+    </dependency>
   </dependencies>
 
   <build>
