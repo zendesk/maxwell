@@ -50,6 +50,7 @@ table_creation_option:
 	| creation_engine_attribute
 	| creation_secondary_engine_attribute
 	| creation_lakehouse_option
+	| creation_mariadb_option
 	| partition_by;
 
 
@@ -71,7 +72,7 @@ creation_min_rows: MIN_ROWS '='? integer;
 creation_pack_keys: PACK_KEYS '='? (integer | DEFAULT);
 creation_password: PASSWORD '='? string_literal;
 creation_compression: COMPRESSION '='? string_literal;
-creation_row_format: ROW_FORMAT '='? (DEFAULT | DEFAULT | DYNAMIC | FIXED | COMPRESSED | REDUNDANT | COMPACT);
+creation_row_format: ROW_FORMAT '='? (DEFAULT | DYNAMIC | FIXED | COMPRESSED | REDUNDANT | COMPACT | PAGE);
 creation_stats_auto_recalc: STATS_AUTO_RECALC '='? (DEFAULT | INTEGER_LITERAL);
 creation_stats_persistent: STATS_PERSISTENT '='? (DEFAULT | INTEGER_LITERAL);
 creation_stats_sample_pages: STATS_SAMPLE_PAGES '='? (DEFAULT | INTEGER_LITERAL);
@@ -91,4 +92,11 @@ creation_lakehouse_option:
 	| FILES '='? skip_parens
 	| (ALLOW_MISSING_FILES | VERIFY_KEY_CONSTRAINTS | STRICT_LOAD) '='? (integer | DEFAULT)
 	| AUTO_REFRESH_SOURCE '='? (string_literal | NONE);
+
+creation_mariadb_option:
+	  (TRANSACTIONAL | PAGE_CHECKSUM | SEQUENCE) '='? (integer | DEFAULT)
+	| TABLE_CHECKSUM '='? integer
+	| ENCRYPTED '=' (YES | NO | DEFAULT | string_literal)
+	| PAGE_COMPRESSED '=' (YES | NO | OFF | integer | DEFAULT | string_literal)
+	| (ENCRYPTION_KEY_ID | PAGE_COMPRESSION_LEVEL) '=' (integer | DEFAULT | string_literal);
 
