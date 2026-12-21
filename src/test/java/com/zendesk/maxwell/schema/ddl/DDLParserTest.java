@@ -414,6 +414,14 @@ public class DDLParserTest {
 
 
 	@Test
+	public void testRenameTableWithWait() {
+		List<SchemaChange> changes = parse("RENAME TABLE t WAIT 1 TO u, v NOWAIT TO w");
+		assertThat(changes.size(), is(2));
+		assertThat(((TableAlter) changes.get(0)).newTableName, is("u"));
+		assertThat(((TableAlter) changes.get(1)).newTableName, is("w"));
+	}
+
+	@Test
 	public void testConvertCharset() {
 		TableAlter a = parseAlter("alter table c convert to character set 'latin1'");
 		assertThat(a.convertCharset, is("latin1"));
