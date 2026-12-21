@@ -188,6 +188,8 @@ public class DDLParserTest {
 			"alter database d UPGRADE DATA DIRECTORY NAME",
 			"alter schema d COLLATE foo",
 			"alter table t add index `foo` using btree (`a`, `cd`) key_block_size=123",
+			"alter table t add key ix (v) key_block_size 4",
+			"create table t (id int primary key) checksum 1",
 			"alter table t add index `foo` using btree (`a`, `cd`) invisible key_block_size=123",
 			"alter table t add index `foo` using btree (`a`, `cd`) comment 'hello' key_block_size=12",
 			"alter table t add key bar (d)",
