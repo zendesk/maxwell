@@ -114,8 +114,10 @@ nullability: (NOT NULL | NULL);
 default_value: DEFAULT
   ( literal_with_weirdo_multistring
   | CURRENT_TIMESTAMP current_timestamp_length?
+  | CURRENT_USER ('(' ')')?
   | now_function
   | localtime_function
+  | IDENT skip_parens
   | skip_parens );
 
 length: '(' INTEGER_LITERAL ')';
@@ -125,4 +127,4 @@ decimal_length: '(' INTEGER_LITERAL ( ',' INTEGER_LITERAL )? ')';
 now_function: NOW now_function_length;
 now_function_length: length | '(' ')';
 current_timestamp_length: length | '(' ')';
-localtime_function: (LOCALTIME | LOCALTIMESTAMP) ('(' ')')?;
+localtime_function: (LOCALTIME | LOCALTIMESTAMP) current_timestamp_length?;

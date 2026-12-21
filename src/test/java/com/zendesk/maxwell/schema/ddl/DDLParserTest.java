@@ -206,6 +206,9 @@ public class DDLParserTest {
 			"alter table t alter column `foo` SET DEFAULT true",
 			"alter table t alter column `foo` SET DEFAULT false",
 			"alter table t alter column `foo` SET DEFAULT -1",
+			"alter table t alter column `foo` SET DEFAULT (1+2)",
+			"alter table t alter `foo` SET DEFAULT UUID()",
+			"create table t (a varchar(50) default CURRENT_USER, b datetime(6) default LOCALTIMESTAMP(6))",
 			"alter table t alter column `foo` drop default",
 			"alter table t alter index `foo` VISIBLE",
 			"alter table t alter index bar INVISIBLE",
@@ -358,6 +361,13 @@ public class DDLParserTest {
 		for ( String s : testSQL ) {
 			assertThat(SchemaChange.parse("default_db", s), is(nullValue()));
 		}
+	}
+
+	@Test
+	public void testAlterColumnDefaultExpression() {
+		TableAlter a = parseAlter("ALTER TABLE t ALTER COLUMN v SET DEFAULT (concat('a', lower('B'))), ADD x INT");
+		assertThat(a.columnMods.size(), is(1));
+		assertThat(a.columnMods.get(0).name, is("x"));
 	}
 
 	@Test
