@@ -38,11 +38,11 @@ generic_type:
 
 
 signed_type: // we need the UNSIGNED flag here
-      col_type=(TINYINT | INT1 | SMALLINT | INT2 | MEDIUMINT | INT3 | INT | INTEGER | INT4 | BIGINT | INT8 | FIXED | FLOAT4 | FLOAT8 | MIDDLEINT )
+      col_type=(TINYINT | INT1 | SMALLINT | INT2 | MEDIUMINT | INT3 | INT | INTEGER | INT4 | BIGINT | INT8 | FLOAT4 | FLOAT8 | MIDDLEINT )
                 length?
                 int_flags*
                 column_options*
-    | col_type=(REAL | FLOAT | DECIMAL | NUMERIC)
+    | col_type=(REAL | FLOAT | DEC | DECIMAL | FIXED | NUMERIC)
     		    decimal_length?
     		    int_flags*
     		    column_options*
@@ -60,6 +60,7 @@ string_type locals [Boolean utf8 = false]:
       (CHARACTER|CHAR) col_type=VARYING length (column_options | BYTE | UNICODE)*
     | col_type=(NCHAR | NVARCHAR) length? column_options* {$utf8=true;}
     | NCHAR col_type=VARCHAR length? column_options* {$utf8=true;}
+    | NCHAR col_type=VARYING length column_options* {$utf8=true;}
     | col_type=(TINYTEXT | MEDIUMTEXT | LONGTEXT) (column_options | BYTE | UNICODE)*
     | col_type=TEXT length? (column_options | BYTE | UNICODE)*
     | long_flag col_type=(VARCHAR | BINARY) (column_options | UNICODE)*

@@ -494,6 +494,16 @@ public class DDLParserTest {
 	}
 
 	@Test
+	public void testColumnTypeAliases() {
+		TableCreate c = parseCreate("CREATE TABLE t (a DEC, b DEC(10,2), c FIXED(8,3), d NCHAR VARYING(8))");
+		assertThat(c.columns.get(0).getType(), is("decimal"));
+		assertThat(c.columns.get(1).getType(), is("decimal"));
+		assertThat(c.columns.get(2).getType(), is("decimal"));
+		assertThat(c.columns.get(3).getType(), is("varchar"));
+		assertThat(((StringColumnDef) c.columns.get(3)).getCharset(), is("utf8"));
+	}
+
+	@Test
 	public void testNumericType() {
 		TableCreate c = parseCreate( "CREATE TABLE test.chk (  group_name NUMERIC(8) NOT NULL)  ");
 		assertThat(c, not(nullValue()));
