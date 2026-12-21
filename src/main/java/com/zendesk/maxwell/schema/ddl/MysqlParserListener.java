@@ -183,7 +183,7 @@ public class MysqlParserListener extends mysqlBaseListener {
 	@Override
 	public void exitAdd_column(Add_columnContext ctx) {
 		ColumnDef c = this.columnDefs.removeFirst();
-		alterStatement().columnMods.add(new AddColumnMod(c.getName(), c, getColumnPosition()));
+		alterStatement().columnMods.add(new AddColumnMod(c.getName(), c, getColumnPosition(), ctx.if_not_exists() != null));
 	}
 
 	@Override
@@ -191,7 +191,7 @@ public class MysqlParserListener extends mysqlBaseListener {
 		while ( this.columnDefs.size() > 0 ) {
 			ColumnDef c = this.columnDefs.removeFirst();
 			// unable to choose a position in this form
-			alterStatement().columnMods.add(new AddColumnMod(c.getName(), c, new ColumnPosition()));
+			alterStatement().columnMods.add(new AddColumnMod(c.getName(), c, new ColumnPosition(), ctx.if_not_exists() != null));
 		}
 	}
 	@Override
@@ -436,10 +436,7 @@ public class MysqlParserListener extends mysqlBaseListener {
 		if ( colOptions != null ) {
 			for (Column_optionsContext opt : colOptions) {
 				if (opt.primary_key() != null) {
-					// MariaDB ends up with really stupid semantics around
-					// "CHANGE COLUMN IF EXISTS PRIMARY KEY"
-
-					boolean ifAbsent = isChangeColumnIfExists(ctx.getParent());
+					boolean ifAbsent = isConditionalColumnDefinition(ctx.getParent());
 					if ( !ifAbsent || this.pkColumns == null || this.pkColumnsOnlyIfAbsent ) {
 						this.pkColumns = new ArrayList<>();
 						this.pkColumns.add(name);
@@ -451,7 +448,11 @@ public class MysqlParserListener extends mysqlBaseListener {
 	}
 
 
-	private static boolean isChangeColumnIfExists(ParserRuleContext ctx) {
+	private static boolean isConditionalColumnDefinition(ParserRuleContext ctx) {
+		if ( ctx instanceof Add_columnContext )
+			return ((Add_columnContext) ctx).if_not_exists() != null;
+		if ( ctx instanceof Add_column_parensContext )
+			return ((Add_column_parensContext) ctx).if_not_exists() != null;
 		if ( ctx instanceof Change_columnContext )
 			return ((Change_columnContext) ctx).if_exists() != null;
 		if ( ctx instanceof Modify_columnContext )

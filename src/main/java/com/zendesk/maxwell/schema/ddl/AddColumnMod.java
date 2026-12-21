@@ -8,15 +8,26 @@ import java.util.List;
 class AddColumnMod extends ColumnMod {
 	public ColumnDef definition;
 	public ColumnPosition position;
+	private final boolean ifNotExists;
 
-	public AddColumnMod(String name, ColumnDef d, ColumnPosition position) {
+	public AddColumnMod(String name, ColumnDef d, ColumnPosition position, boolean ifNotExists) {
 		super(name);
 		this.definition = d;
 		this.position = position;
+		this.ifNotExists = ifNotExists;
+	}
+
+	@Override
+	public boolean shouldSkip(Table table) {
+		return ifNotExists && table.findColumn(name) != null;
 	}
 
 	@Override
 	public void apply(Table table, List<DeferredPositionUpdate> deferred) throws InvalidSchemaError {
+		// MariaDB also checks columns added earlier in the same ALTER.
+		if ( shouldSkip(table) )
+			return;
+
 		int index = position.index(table, null);
 
 		if ( index == ColumnPosition.AFTER_NOT_FOUND) {
