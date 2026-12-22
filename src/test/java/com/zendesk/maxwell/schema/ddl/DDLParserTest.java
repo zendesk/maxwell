@@ -494,6 +494,25 @@ public class DDLParserTest {
 	}
 
 	@Test
+	public void testDefaultReferencesQuotedColumn() {
+		TableCreate c = parseCreate(
+			"CREATE TABLE t ("
+				+ "id INT NOT NULL PRIMARY KEY, "
+				+ "a VARCHAR(100) DEFAULT 'All', "
+				+ "b VARCHAR(100) DEFAULT `a` NOT NULL COMMENT 'copy of a', "
+				+ "c INT)"
+		);
+		assertThat(c.columns.size(), is(4));
+		assertThat(c.columns.get(2).getName(), is("b"));
+		assertThat(c.columns.get(3).getName(), is("c"));
+
+		TableAlter alter = parseAlter("ALTER TABLE t ADD COLUMN d VARCHAR(100) DEFAULT `a` AFTER b, ADD COLUMN e INT");
+		assertThat(alter.columnMods.size(), is(2));
+		assertThat(alter.columnMods.get(0).name, is("d"));
+		assertThat(alter.columnMods.get(1).name, is("e"));
+	}
+
+	@Test
 	public void testNumericType() {
 		TableCreate c = parseCreate( "CREATE TABLE test.chk (  group_name NUMERIC(8) NOT NULL)  ");
 		assertThat(c, not(nullValue()));

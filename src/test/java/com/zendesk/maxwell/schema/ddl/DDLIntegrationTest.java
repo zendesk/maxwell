@@ -185,6 +185,16 @@ public class DDLIntegrationTest extends MaxwellTestWithIsolatedServer {
 	}
 
 	@Test
+	public void testMariaDBDefaultReferencesColumn() throws Exception {
+		assumeTrue(MysqlIsolatedServer.getVersion().isMariaDB);
+		String sql[] = {
+			"create table default_ref ( id int not null primary key, a varchar(100) default 'All', b varchar(100) default `a` )",
+			"alter table default_ref add column c varchar(100) default `a` after a, add column d int"
+		};
+		testIntegration(sql);
+	}
+
+	@Test
 	public void testChangeColumnIfExists() throws Exception {
 		assumeTrue(MysqlIsolatedServer.getVersion().isMariaDB);
 		String sql[] = {

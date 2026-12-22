@@ -115,6 +115,7 @@ default_value: DEFAULT
   | CURRENT_TIMESTAMP current_timestamp_length?
   | now_function
   | localtime_function
+  | QUOTED_IDENT // MariaDB: another column of the same table
   | skip_parens );
 
 length: '(' INTEGER_LITERAL ')';
