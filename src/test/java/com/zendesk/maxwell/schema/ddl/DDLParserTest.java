@@ -206,6 +206,9 @@ public class DDLParserTest {
 			"alter table t alter column `foo` SET DEFAULT true",
 			"alter table t alter column `foo` SET DEFAULT false",
 			"alter table t alter column `foo` SET DEFAULT -1",
+			"alter table t alter column `foo` SET DEFAULT (1+2)",
+			"alter table t alter `foo` SET DEFAULT UUID()",
+			"create table t (a varchar(50) default CURRENT_USER, b datetime(6) default LOCALTIMESTAMP(6))",
 			"alter table t alter column `foo` drop default",
 			"alter table t alter index `foo` VISIBLE",
 			"alter table t alter index bar INVISIBLE",
@@ -361,6 +364,13 @@ public class DDLParserTest {
 	}
 
 	@Test
+	public void testAlterColumnDefaultExpression() {
+		TableAlter a = parseAlter("ALTER TABLE t ALTER COLUMN v SET DEFAULT (concat('a', lower('B'))), ADD x INT");
+		assertThat(a.columnMods.size(), is(1));
+		assertThat(a.columnMods.get(0).name, is("x"));
+	}
+
+	@Test
 	public void testChangeColumn() {
 		TableAlter a = parseAlter("alter table c CHANGE column `foo` bar int(20) unsigned default 'foo' not null");
 
@@ -491,6 +501,16 @@ public class DDLParserTest {
 	public void testDecimalWithDoubleDigitPrecision() {
 		TableCreate c = parseCreate( "CREATE TABLE test.chk (  group_name DECIMAL(8, 2) NOT NULL)  ");
 		assertThat(c, not(nullValue()));
+	}
+
+	@Test
+	public void testColumnTypeAliases() {
+		TableCreate c = parseCreate("CREATE TABLE t (a DEC, b DEC(10,2), c FIXED(8,3), d NCHAR VARYING(8))");
+		assertThat(c.columns.get(0).getType(), is("decimal"));
+		assertThat(c.columns.get(1).getType(), is("decimal"));
+		assertThat(c.columns.get(2).getType(), is("decimal"));
+		assertThat(c.columns.get(3).getType(), is("varchar"));
+		assertThat(((StringColumnDef) c.columns.get(3)).getCharset(), is("utf8"));
 	}
 
 	@Test

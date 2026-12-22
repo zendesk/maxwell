@@ -214,6 +214,7 @@ public abstract class ColumnDef implements Cloneable {
 			case "real":
 			case "float8":
 				return "double";
+			case "dec":
 			case "numeric":
 			case "fixed":
 				return "decimal";
