@@ -188,6 +188,8 @@ public class DDLParserTest {
 			"alter database d UPGRADE DATA DIRECTORY NAME",
 			"alter schema d COLLATE foo",
 			"alter table t add index `foo` using btree (`a`, `cd`) key_block_size=123",
+			"alter table t add key ix (v) key_block_size 4",
+			"create table t (id int primary key) checksum 1",
 			"alter table t add index `foo` using btree (`a`, `cd`) invisible key_block_size=123",
 			"alter table t add index `foo` using btree (`a`, `cd`) comment 'hello' key_block_size=12",
 			"alter table t add key bar (d)",
@@ -240,6 +242,7 @@ public class DDLParserTest {
 			"create table nobody_pays_noone (event_time TIMESTAMP default localtimestamp)",
 			"ALTER TABLE foo RENAME INDEX index_quote_request_follow_on_data_on_model_name TO index_quote_request_follow_on_data_on_model_class_name",
 			"ALTER TABLE foo DROP COLUMN `ducati` CASCADE",
+			"ALTER TABLE foo DROP COLUMN `ducati` RESTRICT",
 			"CREATE TABLE account_groups ( visible_to_all CHAR(1) DEFAULT 'N' NOT NULL CHECK (visible_to_all IN ('Y','N')))",
 			"ALTER TABLE \"foo\" drop column a", // ansi-double-quoted tables
 			"create table vc11( id serial, name varchar(10) not null default \"\")",
@@ -409,6 +412,14 @@ public class DDLParserTest {
 		assertThat(a.newTableName, is("bar"));
 	}
 
+
+	@Test
+	public void testRenameTableWithWait() {
+		List<SchemaChange> changes = parse("RENAME TABLE t WAIT 1 TO u, v NOWAIT TO w");
+		assertThat(changes.size(), is(2));
+		assertThat(((TableAlter) changes.get(0)).newTableName, is("u"));
+		assertThat(((TableAlter) changes.get(1)).newTableName, is("w"));
+	}
 
 	@Test
 	public void testConvertCharset() {

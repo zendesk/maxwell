@@ -34,7 +34,7 @@ constraint_name: name | ( name '.' name );
 index_name: name;
 index_type: USING (BTREE | HASH);
 index_options:
-  ( KEY_BLOCK_SIZE '=' INTEGER_LITERAL )
+  ( KEY_BLOCK_SIZE '='? INTEGER_LITERAL )
   | index_type
   | WITH PARSER name
   | COMMENT string_literal
