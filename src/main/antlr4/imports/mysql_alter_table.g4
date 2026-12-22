@@ -49,7 +49,7 @@ alter_partition_specification:
     | IMPORT PARTITION partition_names TABLESPACE
     | COALESCE PARTITION INTEGER_LITERAL
     | REORGANIZE PARTITION (partition_names INTO skip_parens)?
-    | EXCHANGE PARTITION IDENT WITH TABLE table_name ((WITH|WITHOUT) VALIDATION)?
+    | EXCHANGE PARTITION name WITH TABLE table_name ((WITH|WITHOUT) VALIDATION)?
     | ANALYZE PARTITION partition_names
     | CHECK PARTITION partition_names
     | OPTIMIZE PARTITION partition_names
@@ -88,7 +88,7 @@ alter_post_flag:
 algorithm_type: DEFAULT | INPLACE | COPY | INSTANT | NOCOPY;
 lock_type: DEFAULT | NONE | SHARED | EXCLUSIVE;
 
-partition_names: id (',' id)*;
+partition_names: name (',' name)*;
 alter_ordering: alter_ordering_column (ASC|DESC)?;
 alter_ordering_column:
     name '.' name '.' name
