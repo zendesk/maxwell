@@ -29,7 +29,11 @@ public class SetColumnDef extends EnumeratedColumnDef {
 
 	private ArrayList<String> asList(Object value) throws ColumnDefCastException {
 		if ( value instanceof String ) {
-			return new ArrayList<>(Arrays.asList((( String ) value).split(",")));
+			String s = (String) value;
+			// "".split(",") returns [""], but a set with no members is an empty list
+			if ( s.isEmpty() )
+				return new ArrayList<>();
+			return new ArrayList<>(Arrays.asList(s.split(",")));
 		} else if ( value instanceof Long ) {
 			ArrayList<String> values = new ArrayList<>();
 			long v = (Long) value;

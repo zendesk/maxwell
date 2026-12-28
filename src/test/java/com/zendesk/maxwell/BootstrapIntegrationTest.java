@@ -220,6 +220,7 @@ public class BootstrapIntegrationTest extends MaxwellTestWithIsolatedServer {
 		setValue.add("a");
 		setValue.add("b");
 		testColumnType("set('a', 'b')","'a,b'", setValue);
+		testColumnType("set('a', 'b')","''", new ArrayList<String>());
 	}
 
 

@@ -17,6 +17,7 @@ import java.sql.Timestamp;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.List;
@@ -188,6 +189,20 @@ public class ColumnDefTest extends TestWithNameLogging {
 
 		RawJSONString result = (RawJSONString) d.asJSON(input, null);
 		assertThat(result.json, is("null"));
+	}
+
+	@Test
+	public void TestSet() throws ColumnDefCastException {
+		ColumnDef d = ColumnDef.build("bar", "", "set", (short) 1, false, new String[] {"a", "b", "c"}, null);
+		assertThat(d, instanceOf(SetColumnDef.class));
+
+		// replication hands us a bitmask
+		assertThat(d.asJSON(Long.valueOf(5), null), is(Arrays.asList("a", "c")));
+		assertThat(d.asJSON(Long.valueOf(0), null), is(new ArrayList<String>()));
+
+		// bootstrapping hands us the comma separated string
+		assertThat(d.asJSON("a,c", null), is(Arrays.asList("a", "c")));
+		assertThat(d.asJSON("", null), is(new ArrayList<String>()));
 	}
 
 	@Test
